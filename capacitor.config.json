@@ -1,0 +1,14 @@
+{
+	"appId": "com.nobuscimmia.uabinder",
+	"appName": "UA Binder",
+	"webDir": "www",
+	"backgroundColor": "#0D0F24",
+	"plugins": {
+		"CapacitorHttp": {
+			"enabled": true
+		}
+	},
+	"android": {
+		"allowMixedContent": false
+	}
+}

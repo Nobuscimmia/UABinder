@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D0F24">
+<title>UA Binder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button id="back" class="icon hidden" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <div id="title">UA Binder</div>
+  <button id="menuBtn" class="icon" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></button>
+</header>
+
+<!-- home: scelta gioco -->
+<section id="viewHome" class="view hidden">
+  <p class="homeIntro">Scegli il gioco da aprire. La collezione di ogni gioco resta separata.</p>
+  <ul id="gameList"></ul>
+</section>
+
+<!-- elenco espansioni -->
+<section id="viewSets" class="view">
+  <div class="seg" id="regionSeg"></div>
+  <div class="row">
+    <input id="setSearch" placeholder="Filtra espansioni…">
+    <label class="chk"><input type="checkbox" id="onlyMine"> Mie</label>
+  </div>
+  <div class="row">
+    <button id="btnProducts" class="btn">Aggiorna elenco</button>
+    <button id="btnScanNew" class="btn primary">Scansiona nuovi</button>
+  </div>
+  <div id="totals" class="muted small"></div>
+  <button id="btnReleases" class="btn wide">Prossime uscite</button>
+  <ul id="setList"></ul>
+</section>
+
+<!-- carte di un set -->
+<section id="viewCards" class="view hidden">
+  <div id="stats" class="small"></div>
+  <div class="seg" id="ownSeg">
+    <button data-v="all" class="on">Tutte</button><button data-v="own">Possedute</button><button data-v="miss">Mancanti</button>
+  </div>
+  <div class="row">
+    <select id="rarSel"></select>
+    <select id="varSel">
+      <option value="all">Base + alt-art</option><option value="base">Solo base</option><option value="alt">Solo alt-art</option>
+    </select>
+  </div>
+  <div class="row">
+    <input id="cardSearch" placeholder="Cerca nome o numero…">
+    <div class="seg mini" id="modeSeg"><button data-m="grid" class="on" aria-label="Griglia"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button><button data-m="binder" aria-label="Raccoglitore"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg></button></div>
+  </div>
+  <div id="rarStats" class="chips"></div>
+  <button id="transBtn" class="btn wide hidden">Mostra nomi ed effetti in inglese</button>
+  <div id="grid"></div>
+  <div id="sentinel"></div>
+  <div id="binder" class="hidden">
+    <div class="binderNav"><button id="bPrev" class="btn">‹</button><span id="bPage"></span><button id="bNext" class="btn">›</button></div>
+    <div id="binderPage"></div>
+    <label class="chk small"><input type="checkbox" id="bAlts"> Includi alt-art nel raccoglitore</label>
+  </div>
+</section>
+
+<!-- scanner -->
+<section id="viewScan" class="view hidden">
+  <div id="camBox">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <div id="camFrame"><span>Inquadra il numero in basso a sinistra della carta</span></div>
+    <div id="camMsg" class="small"></div>
+    <div id="scanResult" class="hidden"></div>
+  </div>
+  <div class="row">
+    <button id="camStart" class="btn primary">Avvia scanner</button>
+    <label class="btn filebtn">Foto<input id="camPhoto" type="file" accept="image/*" capture="environment"></label>
+  </div>
+  <div class="row">
+    <input id="manualCode" placeholder="Oppure scrivi il codice (es. UA53BT/CSM-1-004)" autocapitalize="characters">
+    <button id="manualGo" class="btn" style="flex:0 0 auto">Cerca</button>
+  </div>
+  <label class="chk small"><input type="checkbox" id="scanAuto"> Aggiungi automaticamente senza chiedere (una sola copia per carta)</label>
+  <h3 class="sub">Aggiunte in questa sessione</h3>
+  <ul id="scanLog" class="rows"></ul>
+</section>
+
+<!-- mazzi -->
+<section id="viewDecks" class="view hidden">
+  <button id="deckAdd" class="btn primary wide">+ Nuovo mazzo</button>
+  <ul id="deckList" class="rows"></ul>
+</section>
+<section id="viewDeck" class="view hidden">
+  <div id="deckHead"></div>
+  <div class="row">
+    <input id="deckSearch" placeholder="Cerca carta…">
+    <label class="chk small"><input type="checkbox" id="deckOnly"> Solo nel mazzo</label>
+  </div>
+  <div class="row">
+    <button id="deckShare" class="btn">Condividi lista</button>
+    <button id="deckMissing" class="btn">Cosa mi manca</button>
+    <button id="deckDel" class="btn">Elimina</button>
+  </div>
+  <div class="row">
+    <button id="deckAna" class="btn">Analisi</button>
+    <button id="deckHand" class="btn primary">Mano di prova</button>
+  </div>
+  <div class="row">
+    <button id="deckAdv" class="btn primary">Ricerca avanzata</button>
+  </div>
+  <div class="row">
+    <button id="deckXlsx" class="btn">Esporta Excel</button>
+    <button id="deckPdf" class="btn">Stampa PDF (9 per foglio)</button>
+  </div>
+  <div id="deckAnaBox"></div>
+  <div id="deckGrid" class="grid"></div>
+</section>
+
+<!-- liste -->
+<section id="viewLists" class="view hidden">
+  <div class="seg" id="listSeg">
+    <button data-l="wish" class="on">Wishlist</button><button data-l="miss">Mancanti</button><button data-l="dup">Doppioni</button><button data-l="fair">Fiera</button>
+  </div>
+  <div id="listOpts"></div>
+  <div id="listSum" class="small"></div>
+  <ul id="listRows" class="rows"></ul>
+  <button id="listShare" class="btn wide">Condividi elenco</button>
+</section>
+
+<!-- ricerca avanzata -->
+<section id="viewSearch" class="view hidden">
+  <div id="sDeckBar" class="deckBar hidden"></div>
+  <div id="mtSearch" class="hidden">
+    <input id="mName" placeholder="Nome (italiano o inglese)">
+    <input id="mText" placeholder="Testo / abilità (in inglese, es. draw a card)">
+    <div class="row">
+      <select id="mKey"><option value="">Parola chiave</option></select>
+      <select id="mRar"><option value="">Rarità</option><option value="c">Comune</option><option value="u">Non comune</option><option value="r">Rara</option><option value="m">Rara mitica</option><option value="s">Speciale</option></select>
+    </div>
+    <div class="lbl">Colore</div>
+    <div id="mColors" class="chips sel"></div>
+    <select id="mColMode"><option value=">=">Contiene questi colori</option><option value="=">Esattamente questi colori</option><option value="<=">Al massimo questi colori</option></select>
+    <div class="row">
+      <select id="mType"><option value="">Tipo</option><option value="creature">Creatura</option><option value="instant">Istantaneo</option><option value="sorcery">Stregoneria</option><option value="enchantment">Incantesimo</option><option value="artifact">Artefatto</option><option value="land">Terra</option><option value="planeswalker">Planeswalker</option><option value="battle">Battaglia</option><option value="legendary">Leggendario</option><option value="tribal OR t:kindred">Tribale</option></select>
+      <input id="mSub" placeholder="Sottotipo (es. wizard, elf)">
+    </div>
+    <div class="lbl">Costo di mana</div>
+    <div class="row">
+      <input id="mMvMin" inputmode="numeric" placeholder="Valore min">
+      <input id="mMvMax" inputmode="numeric" placeholder="max">
+      <input id="mCost" placeholder="Simboli {2}{U}">
+    </div>
+    <div class="row">
+      <input id="mSet" placeholder="Codice set (es. MH3, 6ED)" autocapitalize="characters">
+      <input id="mNum" placeholder="Numero">
+    </div>
+    <input id="mArtist" placeholder="Artista (es. Douglas Shuler)">
+    <div class="row">
+      <select id="mOrder"><option value="name">Ordina per nome</option><option value="released">Più recenti</option><option value="eur">Prezzo più alto</option><option value="cmc">Costo di mana</option></select>
+      <label class="chk small"><input type="checkbox" id="mPrints"> Tutte le edizioni</label>
+    </div>
+    <input id="mRaw" placeholder="Ricerca avanzata Scryfall (opzionale, es. pow>=5)">
+    <div class="row"><button id="mReset" class="btn">Azzera</button><button id="mGo" class="btn primary">Cerca</button></div>
+  </div>
+  <input id="sText" placeholder="Nome o testo dell'effetto…">
+  <select id="sTitle"></select>
+  <div class="lbl">Colore</div><div id="sColors" class="chips sel"></div>
+  <div class="lbl">Tipo</div><div id="sTypes" class="chips sel"></div>
+  <div class="lbl">Rarità</div><div id="sRares" class="chips sel"></div>
+  <div class="row"><div><div class="lbl">Energia min</div><input id="sEmin" inputmode="numeric" placeholder="0"></div><div><div class="lbl">max</div><input id="sEmax" inputmode="numeric" placeholder="15"></div></div>
+  <div class="row"><div><div class="lbl">BP min</div><input id="sBmin" inputmode="numeric" placeholder="0"></div><div><div class="lbl">max</div><input id="sBmax" inputmode="numeric" placeholder="10000"></div></div>
+  <div class="lbl">Costo AP</div><div id="sAp" class="chips sel"></div>
+  <div class="row"><select id="sKey"></select><select id="sTrig"></select></div>
+  <select id="sAttr"></select>
+  <div class="row">
+    <select id="sOwn"><option value="">Tutte</option><option value="own">Solo possedute</option><option value="miss">Solo mancanti</option></select>
+    <label class="chk small"><input type="checkbox" id="sNameOnly"> Solo nel nome</label>
+  </div>
+  <div class="row"><button id="sReset" class="btn">Azzera</button><button id="sGo" class="btn primary">Cerca</button></div>
+  <div id="sSum" class="small muted"></div>
+  <div id="sGrid" class="grid"></div>
+  <button id="mMore" class="btn wide hidden">Altri risultati</button>
+</section>
+
+<!-- prossime uscite -->
+<section id="viewReleases" class="view hidden">
+  <div id="relSum" class="small muted"></div>
+  <ul id="relList" class="rows"></ul>
+</section>
+
+<!-- aperture buste -->
+<section id="viewPacks" class="view hidden">
+  <button id="packNewBtn" class="btn primary wide">+ Nuova apertura</button>
+  <div id="packTot"></div>
+  <ul id="packList" class="rows"></ul>
+</section>
+<section id="viewPack" class="view hidden">
+  <div id="packHead"></div>
+  <div class="row"><button id="packScan" class="btn primary">Aggiungi con lo scanner</button><button id="packDel" class="btn" style="flex:0 0 auto">Elimina</button></div>
+  <input id="packSearch" placeholder="Cerca nel set e tocca per aggiungere…">
+  <div id="packPick" class="grid"></div>
+  <h3 class="sub">Carte trovate</h3>
+  <ul id="packCards" class="rows"></ul>
+</section>
+
+<!-- statistiche -->
+<section id="viewStats" class="view hidden">
+  <button id="btnPacks" class="btn wide">Aperture buste</button>
+  <div id="statsBody"></div>
+</section>
+
+<!-- dettaglio -->
+<div id="sheet" class="sheet hidden">
+  <div class="sheetInner">
+    <button id="closeSheet" class="icon close" aria-label="Chiudi">✕</button>
+    <img id="dImg" alt="">
+    <h2 id="dName"></h2>
+    <div id="dSub" class="muted"></div>
+    <div class="qty">
+      <button id="qMinus" class="btn round">−</button>
+      <span id="dQty">0</span>
+      <button id="qPlus" class="btn round primary">+</button>
+    </div>
+    <div class="row">
+      <input id="dPrice" inputmode="decimal" placeholder="Prezzo mio (es. 12.50)">
+      <button id="savePrice" class="btn">Salva</button>
+    </div>
+    <div id="dAuto" class="ok small"></div>
+    <div id="dTrans"></div>
+    <button id="dWish" class="btn wide">♡ Aggiungi alla wishlist</button>
+    <div id="dAlertBox" class="hidden"><div class="lbl">Avviso prezzo</div><div class="row">
+      <input id="dAlert" inputmode="decimal" placeholder="Avvisami se scende sotto € …">
+      <button id="dAlertSave" class="btn" style="flex:0 0 auto">Salva</button>
+    </div></div>
+    <div id="dCopies"></div>
+    <div id="dHist"></div>
+    <div id="dDetails"></div>
+    <div class="row">
+      <button id="openOfficial" class="btn">Sito ufficiale</button>
+      <button id="openCT" class="btn">CardTrader</button>
+    </div>
+  </div>
+</div>
+
+<!-- menu -->
+<div id="menu" class="sheet hidden">
+  <div class="sheetInner">
+    <button class="icon close" data-close="menu">✕</button>
+    <h2>Impostazioni</h2>
+    <label class="lbl">Token API CardTrader (prezzi di Union Arena e One Piece)</label>
+    <div class="muted small">cardtrader.com → profilo → Impostazioni → API</div>
+    <input id="ctToken" type="password" autocomplete="off">
+    <label class="lbl">Lingua delle carte in vendita</label>
+    <select id="ctLang">
+      <option value="">Automatica (EN per NA/EN Asia, JP per JP)</option>
+      <option value="en">Solo inglese</option><option value="jp">Solo giapponese</option><option value="all">Tutte</option>
+    </select>
+    <button id="saveSettings" class="btn primary wide">Salva</button>
+    <hr>
+    <button id="btnPrices" class="btn wide">Aggiorna prezzi set aperto</button>
+    <button id="btnPricesAll" class="btn wide">Aggiorna prezzi di tutti i set</button>
+    <button id="btnRescan" class="btn wide">Riscansiona set aperto</button>
+    <hr>
+    <label class="chk"><input type="checkbox" id="notifOn"> Notifiche: avvisi prezzo e nuovi set</label>
+    <div class="muted small">Il controllo avviene quando apri l'app (al massimo ogni 6 ore).</div>
+    <hr>
+    <label class="lbl">Doppioni: copie da tenere per carta</label>
+    <select id="dupThr"><option value="4">4 (giocatore)</option><option value="1">1 (collezionista)</option><option value="2">2</option><option value="3">3</option></select>
+    <hr>
+    <button id="btnExport" class="btn wide">Esporta collezione</button>
+    <label class="btn wide filebtn">Importa collezione<input id="importFile" type="file" accept=".json,application/json"></label>
+    <p class="muted small">Dati e immagini: sito ufficiale Union Arena (Bandai). Prezzi: CardTrader. Uso personale.</p>
+  </div>
+</div>
+
+<!-- scelta espansione CardTrader -->
+<div id="ctPick" class="sheet top hidden">
+  <div class="sheetInner">
+    <button class="icon close" data-close="ctPick">✕</button>
+    <h2>Abbina espansione CardTrader</h2>
+    <div id="ctPickTxt" class="muted"></div>
+    <input id="ctPickFilter" placeholder="Cerca (es. chainsaw)…">
+    <select id="ctPickSel" size="8"></select>
+    <button id="ctPickOk" class="btn primary wide">Conferma e scarica prezzi</button>
+  </div>
+</div>
+
+<!-- scanner: scelta versione -->
+<div id="scanPick" class="sheet hidden">
+  <div class="sheetInner">
+    <button class="icon close" data-close="scanPick">✕</button>
+    <h2 id="spTitle">Quale versione hai?</h2>
+    <div id="spSub" class="muted small"></div>
+    <div id="spGrid" class="grid"></div>
+  </div>
+</div>
+
+<!-- nuovo mazzo -->
+<div id="deckNew" class="sheet top hidden">
+  <div class="sheetInner">
+    <button class="icon close" data-close="deckNew">✕</button>
+    <h2>Nuovo mazzo</h2>
+    <label class="lbl">Nome</label><input id="dnName" placeholder="es. Denji aggro">
+    <label class="lbl">Serie</label><select id="dnSeries"></select>
+    <button id="dnOk" class="btn primary wide">Crea</button>
+  </div>
+</div>
+
+<div id="packNew" class="sheet top hidden">
+  <div class="sheetInner">
+    <button class="icon close" data-close="packNew">✕</button>
+    <h2>Nuova apertura</h2>
+    <label class="lbl">Set</label><select id="pnSet"></select>
+    <div class="row">
+      <div><label class="lbl">Buste</label><input id="pnPacks" inputmode="numeric" value="1"></div>
+      <div><label class="lbl">Spesa totale €</label><input id="pnCost" inputmode="decimal" placeholder="es. 4.99"></div>
+    </div>
+    <label class="chk small"><input type="checkbox" id="pnColl" checked> Aggiungi le carte anche alla collezione</label>
+    <button id="pnOk" class="btn primary wide">Inizia</button>
+  </div>
+</div>
+<div id="handSheet" class="sheet hidden">
+  <div class="sheetInner">
+    <button class="icon close" data-close="handSheet">✕</button>
+    <h2>Mano di prova</h2>
+    <div id="handInfo" class="muted small"></div>
+    <div id="handGrid" class="grid"></div>
+    <div class="row"><button id="handNew" class="btn primary">Nuova mano (7)</button><button id="handDraw" class="btn">Pesca 1</button></div>
+  </div>
+</div>
+
+<div id="pdfOpt" class="sheet top hidden">
+  <div class="sheetInner">
+    <button class="icon close" data-close="pdfOpt">✕</button>
+    <h2>Stampa PDF</h2>
+    <p class="muted small">Fogli A4 con 9 carte (3×3) a grandezza reale, 63×88 mm. Stampa al 100% (senza "adatta alla pagina").</p>
+    <select id="pdfWhich"><option value="all">Tutte le carte del mazzo</option><option value="miss">Solo le carte che mi mancano</option></select>
+    <label class="chk"><input type="checkbox" id="pdfAll" checked> Ripeti le copie (es. 4× la stessa carta)</label>
+    <label class="chk"><input type="checkbox" id="pdfCut" checked> Segni di taglio</label>
+    <button id="pdfGo" class="btn primary wide">Crea PDF</button>
+  </div>
+</div>
+
+<nav id="tabs">
+  <button data-tab="sets" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 12 3l8 3.5-8 3.5z"/><path d="m4 11.5 8 3.5 8-3.5"/><path d="m4 16.5 8 3.5 8-3.5"/></svg><b>Collezione</b></button>
+  <button data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg><b>Cerca</b></button>
+  <button data-tab="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M7 12h10"/></svg><b>Scanner</b></button>
+  <button data-tab="decks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="11" height="15" rx="1.5" transform="rotate(8 12.5 11)"/><rect x="5" y="5" width="11" height="15" rx="1.5"/></svg><b>Mazzi</b></button>
+  <button data-tab="lists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><b>Liste</b></button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Stats</b></button>
+</nav>
+
+<div id="status" class="hidden"><div id="statusTxt"></div><div class="bar"><div id="statusBar"></div></div></div>
+<div id="toast" class="hidden"></div>
+
+<script src="app.js"></script>
+<script src="games.js"></script>
+<script src="features.js"></script>
+<script src="features2.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/xlsx.mini.min.js"></script>
+<script src="export.js"></script>
+</body>
+</html>

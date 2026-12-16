@@ -1,0 +1,25 @@
+# dependencies and generated native project
+node_modules/
+android/
+ios/
+.gradle/
+build/
+dist/
+
+# packages (published as release assets, not in the repo)
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# personal data / exports
+ua_binder_*.json
+*.log
+.env
+.env.*
+
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
