@@ -1,7 +1,7 @@
 # dependencies and generated native project
 node_modules/
-android/
-ios/
+/android/
+/ios/
 .gradle/
 build/
 dist/
